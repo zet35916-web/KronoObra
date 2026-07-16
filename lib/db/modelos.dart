@@ -83,7 +83,7 @@ class Categoria {
 }
 
 /// ===================== MATERIALES (catálogo global) =====================
-class Material {
+class MaterialModel {
   String id;
   String nombre;
   String? unidad;
@@ -91,7 +91,7 @@ class Material {
   String? categoriaId;
   bool activo;
 
-  Material({
+  MaterialModel({
     String? id,
     required this.nombre,
     this.unidad,
@@ -109,7 +109,7 @@ class Material {
         'activo': activo ? 1 : 0,
       };
 
-  factory Material.fromMap(Map<String, dynamic> m) => Material(
+  factory MaterialModel.fromMap(Map<String, dynamic> m) => MaterialModel(
         id: m['id'],
         nombre: m['nombre'],
         unidad: m['unidad'],
@@ -121,12 +121,12 @@ class Material {
 
 /// Material ya afiliado a una obra, con su stock calculado (no se guarda,
 /// se arma en memoria a partir de MaterialesObra + Movimientos)
-class MaterialConStock extends Material {
+class MaterialConStock extends MaterialModel {
   double stockMinimo;
   double stockActual;
 
   MaterialConStock({
-    required Material base,
+    required MaterialModel base,
     required this.stockMinimo,
     required this.stockActual,
   }) : super(
@@ -256,7 +256,7 @@ class Asiento {
 /// Fila combinada para la tabla de materiales del panel de detalle de asiento
 class MovimientoConMaterial {
   final Movimiento movimiento;
-  final Material material;
+  final MaterialModel material;
   MovimientoConMaterial(this.movimiento, this.material);
 }
 

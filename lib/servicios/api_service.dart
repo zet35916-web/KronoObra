@@ -16,7 +16,7 @@ class ApiException implements Exception {
 class ApiService {
   static const String _baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://tu-api.onrender.com',
+    defaultValue: 'https://apigeneral-ehtt.onrender.com',
   );
 
   static const _storage = FlutterSecureStorage();

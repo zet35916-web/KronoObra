@@ -10,11 +10,7 @@ class DBHelper {
   static Future<Database> get database async {
     if (_db != null) return _db!;
     final path = join(await getDatabasesPath(), 'cuaderno_obra.db');
-    _db = await openDatabase(
-      path,
-      version: 1,
-      onCreate: _crearTablas,
-    );
+    _db = await openDatabase(path, version: 1, onCreate: _crearTablas);
     return _db!;
   }
 
@@ -154,6 +150,14 @@ class DBHelper {
       )
     ''');
 
+    await db.execute('''
+      CREATE TABLE respaldo_meta (
+        id INTEGER PRIMARY KEY,
+        ultimo_guardado_en TEXT,
+        pendiente INTEGER DEFAULT 0
+      )
+    ''');
+
     await _seedCategorias(db);
     await _seedMaterialesBase(db);
   }
@@ -165,13 +169,29 @@ class DBHelper {
   /// esta función (avisar al otro antes de tocarla, ver flujo de Git).
   static Future<void> _seedCategorias(Database db) async {
     const categoriasFijas = [
-      {'id': 'cat_cemento_agregados', 'nombre': 'Cemento y agregados', 'icono': 'foundation'},
-      {'id': 'cat_acero_fierro', 'nombre': 'Acero y fierro', 'icono': 'construction'},
-      {'id': 'cat_electrico', 'nombre': 'Eléctrico', 'icono': 'electrical_services'},
+      {
+        'id': 'cat_cemento_agregados',
+        'nombre': 'Cemento y agregados',
+        'icono': 'foundation',
+      },
+      {
+        'id': 'cat_acero_fierro',
+        'nombre': 'Acero y fierro',
+        'icono': 'construction',
+      },
+      {
+        'id': 'cat_electrico',
+        'nombre': 'Eléctrico',
+        'icono': 'electrical_services',
+      },
       {'id': 'cat_sanitario', 'nombre': 'Sanitario', 'icono': 'plumbing'},
       {'id': 'cat_acabados', 'nombre': 'Acabados', 'icono': 'format_paint'},
       {'id': 'cat_madera', 'nombre': 'Madera', 'icono': 'forest'},
-      {'id': 'cat_herramientas', 'nombre': 'Herramientas y ferretería', 'icono': 'handyman'},
+      {
+        'id': 'cat_herramientas',
+        'nombre': 'Herramientas y ferretería',
+        'icono': 'handyman',
+      },
     ];
     for (final c in categoriasFijas) {
       await db.insert('categorias', c);
@@ -187,50 +207,186 @@ class DBHelper {
   static Future<void> _seedMaterialesBase(Database db) async {
     const materialesBase = [
       // --- Cemento y agregados ---
-      {'nombre': 'Cemento', 'unidad': 'bolsa', 'precio': 28.0, 'cat': 'cat_cemento_agregados'},
-      {'nombre': 'Arena gruesa', 'unidad': 'm3', 'precio': 65.0, 'cat': 'cat_cemento_agregados'},
-      {'nombre': 'Arena fina', 'unidad': 'm3', 'precio': 60.0, 'cat': 'cat_cemento_agregados'},
-      {'nombre': 'Piedra chancada', 'unidad': 'm3', 'precio': 70.0, 'cat': 'cat_cemento_agregados'},
-      {'nombre': 'Ladrillo King Kong', 'unidad': 'unidad', 'precio': 0.9, 'cat': 'cat_cemento_agregados'},
-      {'nombre': 'Cal hidratada', 'unidad': 'bolsa', 'precio': 18.0, 'cat': 'cat_cemento_agregados'},
+      {
+        'nombre': 'Cemento',
+        'unidad': 'bolsa',
+        'precio': 28.0,
+        'cat': 'cat_cemento_agregados',
+      },
+      {
+        'nombre': 'Arena gruesa',
+        'unidad': 'm3',
+        'precio': 65.0,
+        'cat': 'cat_cemento_agregados',
+      },
+      {
+        'nombre': 'Arena fina',
+        'unidad': 'm3',
+        'precio': 60.0,
+        'cat': 'cat_cemento_agregados',
+      },
+      {
+        'nombre': 'Piedra chancada',
+        'unidad': 'm3',
+        'precio': 70.0,
+        'cat': 'cat_cemento_agregados',
+      },
+      {
+        'nombre': 'Ladrillo King Kong',
+        'unidad': 'unidad',
+        'precio': 0.9,
+        'cat': 'cat_cemento_agregados',
+      },
+      {
+        'nombre': 'Cal hidratada',
+        'unidad': 'bolsa',
+        'precio': 18.0,
+        'cat': 'cat_cemento_agregados',
+      },
 
       // --- Acero y fierro ---
-      {'nombre': 'Fierro corrugado 1/2"', 'unidad': 'unidad', 'precio': 35.0, 'cat': 'cat_acero_fierro'},
-      {'nombre': 'Fierro corrugado 3/8"', 'unidad': 'unidad', 'precio': 22.0, 'cat': 'cat_acero_fierro'},
-      {'nombre': 'Alambre negro N°16', 'unidad': 'kg', 'precio': 6.5, 'cat': 'cat_acero_fierro'},
+      {
+        'nombre': 'Fierro corrugado 1/2"',
+        'unidad': 'unidad',
+        'precio': 35.0,
+        'cat': 'cat_acero_fierro',
+      },
+      {
+        'nombre': 'Fierro corrugado 3/8"',
+        'unidad': 'unidad',
+        'precio': 22.0,
+        'cat': 'cat_acero_fierro',
+      },
+      {
+        'nombre': 'Alambre negro N°16',
+        'unidad': 'kg',
+        'precio': 6.5,
+        'cat': 'cat_acero_fierro',
+      },
 
       // --- Eléctrico ---
-      {'nombre': 'Cable eléctrico 12 AWG', 'unidad': 'metro', 'precio': 2.5, 'cat': 'cat_electrico'},
-      {'nombre': 'Cable eléctrico 14 AWG', 'unidad': 'metro', 'precio': 2.1, 'cat': 'cat_electrico'},
-      {'nombre': 'Interruptor simple', 'unidad': 'unidad', 'precio': 9.0, 'cat': 'cat_electrico'},
-      {'nombre': 'Tomacorriente doble', 'unidad': 'unidad', 'precio': 11.0, 'cat': 'cat_electrico'},
+      {
+        'nombre': 'Cable eléctrico 12 AWG',
+        'unidad': 'metro',
+        'precio': 2.5,
+        'cat': 'cat_electrico',
+      },
+      {
+        'nombre': 'Cable eléctrico 14 AWG',
+        'unidad': 'metro',
+        'precio': 2.1,
+        'cat': 'cat_electrico',
+      },
+      {
+        'nombre': 'Interruptor simple',
+        'unidad': 'unidad',
+        'precio': 9.0,
+        'cat': 'cat_electrico',
+      },
+      {
+        'nombre': 'Tomacorriente doble',
+        'unidad': 'unidad',
+        'precio': 11.0,
+        'cat': 'cat_electrico',
+      },
 
       // --- Sanitario ---
-      {'nombre': 'Tubería PVC 4"', 'unidad': 'unidad', 'precio': 22.0, 'cat': 'cat_sanitario'},
-      {'nombre': 'Tubería PVC 1/2"', 'unidad': 'unidad', 'precio': 6.0, 'cat': 'cat_sanitario'},
+      {
+        'nombre': 'Tubería PVC 4"',
+        'unidad': 'unidad',
+        'precio': 22.0,
+        'cat': 'cat_sanitario',
+      },
+      {
+        'nombre': 'Tubería PVC 1/2"',
+        'unidad': 'unidad',
+        'precio': 6.0,
+        'cat': 'cat_sanitario',
+      },
 
       // --- Acabados ---
-      {'nombre': 'Pintura látex blanco', 'unidad': 'galón', 'precio': 55.0, 'cat': 'cat_acabados'},
-      {'nombre': 'Yeso', 'unidad': 'bolsa', 'precio': 15.0, 'cat': 'cat_acabados'},
+      {
+        'nombre': 'Pintura látex blanco',
+        'unidad': 'galón',
+        'precio': 55.0,
+        'cat': 'cat_acabados',
+      },
+      {
+        'nombre': 'Yeso',
+        'unidad': 'bolsa',
+        'precio': 15.0,
+        'cat': 'cat_acabados',
+      },
 
       // --- Madera ---
-      {'nombre': 'Madera tornillo 2x3', 'unidad': 'unidad', 'precio': 18.0, 'cat': 'cat_madera'},
-      {'nombre': 'Triplay 4x8 18mm', 'unidad': 'unidad', 'precio': 95.0, 'cat': 'cat_madera'},
+      {
+        'nombre': 'Madera tornillo 2x3',
+        'unidad': 'unidad',
+        'precio': 18.0,
+        'cat': 'cat_madera',
+      },
+      {
+        'nombre': 'Triplay 4x8 18mm',
+        'unidad': 'unidad',
+        'precio': 95.0,
+        'cat': 'cat_madera',
+      },
 
       // --- Herramientas (las de mayor uso en obra pequeña) ---
-      {'nombre': 'Taladro percutor', 'unidad': 'unidad', 'precio': 320.0, 'cat': 'cat_herramientas'},
-      {'nombre': 'Comba', 'unidad': 'unidad', 'precio': 45.0, 'cat': 'cat_herramientas'},
-      {'nombre': 'Carretilla', 'unidad': 'unidad', 'precio': 180.0, 'cat': 'cat_herramientas'},
-      {'nombre': 'Pala', 'unidad': 'unidad', 'precio': 35.0, 'cat': 'cat_herramientas'},
-      {'nombre': 'Pico', 'unidad': 'unidad', 'precio': 38.0, 'cat': 'cat_herramientas'},
-      {'nombre': 'Flexómetro 5m', 'unidad': 'unidad', 'precio': 15.0, 'cat': 'cat_herramientas'},
-      {'nombre': 'Nivel de mano', 'unidad': 'unidad', 'precio': 25.0, 'cat': 'cat_herramientas'},
-      {'nombre': 'Clavos 3"', 'unidad': 'kg', 'precio': 7.0, 'cat': 'cat_herramientas'},
+      {
+        'nombre': 'Taladro percutor',
+        'unidad': 'unidad',
+        'precio': 320.0,
+        'cat': 'cat_herramientas',
+      },
+      {
+        'nombre': 'Comba',
+        'unidad': 'unidad',
+        'precio': 45.0,
+        'cat': 'cat_herramientas',
+      },
+      {
+        'nombre': 'Carretilla',
+        'unidad': 'unidad',
+        'precio': 180.0,
+        'cat': 'cat_herramientas',
+      },
+      {
+        'nombre': 'Pala',
+        'unidad': 'unidad',
+        'precio': 35.0,
+        'cat': 'cat_herramientas',
+      },
+      {
+        'nombre': 'Pico',
+        'unidad': 'unidad',
+        'precio': 38.0,
+        'cat': 'cat_herramientas',
+      },
+      {
+        'nombre': 'Flexómetro 5m',
+        'unidad': 'unidad',
+        'precio': 15.0,
+        'cat': 'cat_herramientas',
+      },
+      {
+        'nombre': 'Nivel de mano',
+        'unidad': 'unidad',
+        'precio': 25.0,
+        'cat': 'cat_herramientas',
+      },
+      {
+        'nombre': 'Clavos 3"',
+        'unidad': 'kg',
+        'precio': 7.0,
+        'cat': 'cat_herramientas',
+      },
     ];
 
     for (final m in materialesBase) {
       await db.insert('materiales', {
-        'id': 'mat_${(m['nombre'] as String).toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}',
+        'id':
+            'mat_${(m['nombre'] as String).toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}',
         'nombre': m['nombre'],
         'unidad': m['unidad'],
         'precio_unitario': m['precio'],
